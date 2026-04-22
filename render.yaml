@@ -1,0 +1,49 @@
+# Render Deployment Configuration
+# College Login System
+
+services:
+  # Backend API Service
+  - type: web
+    name: college-login-backend
+    env: node
+    region: oregon
+    plan: free
+    buildCommand: cd backend && npm install
+    startCommand: cd backend && npm start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 5000
+      - key: DATABASE_URL
+        fromDatabase:
+          name: college-login-db
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_EXPIRATION
+        value: 24h
+      - key: BCRYPT_ROUNDS
+        value: 10
+      - key: FRONTEND_URL
+        value: https://college-login-frontend.onrender.com
+    healthCheckPath: /health
+
+  # Frontend Static Site
+  - type: web
+    name: college-login-frontend
+    env: static
+    region: oregon
+    plan: free
+    buildCommand: cd frontend && npm install && npm run build
+    staticPublishPath: frontend/dist
+    envVars:
+      - key: VITE_API_URL
+        value: https://college-login-backend.onrender.com
+
+databases:
+  # PostgreSQL Database
+  - name: college-login-db
+    databaseName: college_login
+    plan: free
+    region: oregon
